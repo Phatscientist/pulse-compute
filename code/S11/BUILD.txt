@@ -1,0 +1,1 @@
+-O3 -fopenmp -fPIC -shared -ffp-contract=off (no -ffast-math), gcc 16.1.1
