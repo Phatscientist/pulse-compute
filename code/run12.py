@@ -74,7 +74,7 @@ def main():
         gates = {"GK12": {"pass": bool(gk <= 1e-10), "max_rel": gk, "values": got}}
         if task == "test_gk":
             finish({"gates": gates, "label": "TEST"}); return
-        G = blockg.measure(A0, GAMMA, modes=True, log=log)
+        G = blockg.measure(A0, GAMMA, modes=True, log=log, deadline=deadline - 900)
         d = G["dims"]; br = G["broken"]; u2 = G["u2"]; md = G["modes"]
         ref8 = [-9.4501e-7] * 4 + [1.1250700] * 4
         om = md["omega2"]
