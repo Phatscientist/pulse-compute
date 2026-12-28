@@ -41,7 +41,7 @@ class MeatOp:
         return self.to_int(self.apply(self.to_full(x))) / (2 * self.wt)
 
 
-def lowest_modes(op, k=8, block=12, tol=1e-7, maxiter=800, seed=12, log=print):
+def lowest_modes(op, k=8, block=12, tol=1e-6, maxiter=1500, seed=12, log=print, X_start=None, deadline=None, chunk=100):
     """lowest k omega^2 of the meat operator, scipy LOBPCG with a shifted Dirichlet-Laplacian preconditioner."""
     from scipy.sparse.linalg import LinearOperator, lobpcg
     from scipy.fft import dstn, idstn
@@ -63,15 +63,26 @@ def lowest_modes(op, k=8, block=12, tol=1e-7, maxiter=800, seed=12, log=print):
 
     A = LinearOperator((n, n), matvec=lambda x: op.mv_scaled(np.ravel(x)), matmat=mm, dtype=float)
     Mp = LinearOperator((n, n), matvec=lambda x: prec1(np.ravel(x)), matmat=pm, dtype=float)
-    X0 = np.random.default_rng(seed).normal(size=(n, block))
-    t0 = time.time()
-    lv, V, rn = lobpcg(A, X0, M=Mp, tol=tol, maxiter=maxiter, largest=False, retResidualNormsHistory=True)
-    o = np.argsort(lv); lv, V = lv[o], V[:, o]
-    # final residuals
-    R = mm(V[:, :k]) - V[:, :k] * lv[:k]
-    res = np.linalg.norm(R, axis=0) / np.linalg.norm(V[:, :k], axis=0)
-    if log: log(f"lobpcg: {len(rn)} iterations, {op.nmv} matvecs, {time.time() - t0:.0f}s; omega2 {lv[:k]}; residuals {res}")
-    return lv[:k], V[:, :k], res, len(rn)
+    X = np.random.default_rng(seed).normal(size=(n, block))
+    if X_start is not None:                       # start vectors (e.g. the broken-generator fields) in the first columns
+        X[:, :X_start.shape[1]] = X_start
+    t0 = time.time(); total = 0; chunks = []
+    while True:
+        tc = time.time()
+        lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+        o = np.argsort(lv); lv, V = lv[o], V[:, o]; total += len(rn)
+        R = mm(V[:, :k]) - V[:, :k] * lv[:k]
+        res = np.linalg.norm(R, axis=0) / np.linalg.norm(V[:, :k], axis=0)
+        dtc = time.time() - tc
+        chunks.append({"iterations": total, "wall_s": time.time() - t0, "omega2": lv[:k].tolist(), "max_residual": float(res.max())})
+        if log: log(f"lobpcg chunk: {total} iterations, {op.nmv} matvecs, {time.time() - t0:.0f}s; omega2 {lv[:k]}; residuals {res}")
+        if res.max() <= tol or total >= maxiter:
+            break
+        if deadline is not None and time.time() + 1.5 * dtc > deadline:
+            if log: log("lobpcg: stopping at the wall-clock guard")
+            break
+        X = V                                       # restart from the current Ritz vectors
+    return lv[:k], V[:, :k], res, total, chunks
 
 
 def principal_angles(A, B):
@@ -80,7 +91,7 @@ def principal_angles(A, B):
     return np.arccos(np.clip(s, -1.0, 1.0))
 
 
-def measure(path, gamma=4.0, modes=True, log=print):
+def measure(path, gamma=4.0, modes=True, log=print, deadline=None):
     t0 = time.time()
     n0, h = load_knot(path); N = n0.shape[1]
     op = MeatOp(n0, h, gamma); wt = op.wt
@@ -125,10 +136,11 @@ def measure(path, gamma=4.0, modes=True, log=print):
     out["Lambda_cross"] = [[2 * wt * float((a * b).sum()) for b in dn] for a in oth]
     del D, rot, oth
     if modes:
-        lv, V, res, iters = lowest_modes(op, log=log)
         B = np.column_stack([op.to_int(np.ascontiguousarray(f[3:])) for f in dn])
+        lv, V, res, iters, chunks = lowest_modes(op, log=log, X_start=B / np.linalg.norm(B, axis=0), deadline=deadline)
         ang = principal_angles(B, V[:, :4])
         out["modes"] = {"omega2": lv.tolist(), "residuals": res.tolist(), "iterations": iters,
-                        "principal_angles": ang.tolist()}
+                        "principal_angles": ang.tolist(), "chunks": chunks,
+                        "start": "4 broken-generator fields + 8 random (seed 12); restarts every 100 iterations; stop at max residual 1e-6 or the wall-clock guard"}
     out["wall_s"] = time.time() - t0
     return out
