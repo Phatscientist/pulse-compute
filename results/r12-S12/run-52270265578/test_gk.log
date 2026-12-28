@@ -1,0 +1,2 @@
+[2026-12-28T09:54:04Z] LEDGER START task=test_gk run=52270265578 md5=ee7482064035e227022dd023a49dd01f cmd=run12.py test_gk out data
+[2026-12-28T09:54:04Z] LEDGER END task=test_gk run=52270265578 status=DONE wall_s=0 max_rss_MB=62

@@ -1,0 +1,42 @@
+{
+ "agent": "S12",
+ "gates": {},
+ "blockG": null,
+ "blockL": {
+  "E1_N200": null,
+  "E1_N220": null,
+  "E1_N101": null,
+  "pairs": [],
+  "X_independence_check": null
+ },
+ "companion": {},
+ "runs": {
+  "test_gk": {
+   "status": "DONE",
+   "start_utc": "2026-12-28T09:54:04Z",
+   "end_utc": "2026-12-28T09:54:04Z",
+   "wall_s": 0.0935661792755127,
+   "max_rss_MB": 62.06640625,
+   "code_md5": "ee7482064035e227022dd023a49dd01f",
+   "run_id": "52270265578"
+  },
+  "test_flow": {
+   "status": "DONE",
+   "start_utc": "2026-12-28T09:53:50Z",
+   "end_utc": "2026-12-28T09:53:51Z",
+   "wall_s": 1.0338151454925537,
+   "max_rss_MB": 132.859375,
+   "code_md5": "ee7482064035e227022dd023a49dd01f",
+   "run_id": "52270265578"
+  },
+  "test_relax": {
+   "status": "DONE",
+   "start_utc": "2026-12-28T09:53:44Z",
+   "end_utc": "2026-12-28T09:53:47Z",
+   "wall_s": 2.9352219104766846,
+   "max_rss_MB": 153.5234375,
+   "code_md5": "ee7482064035e227022dd023a49dd01f",
+   "run_id": "52270265578"
+  }
+ }
+}
