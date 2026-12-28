@@ -1,1 +1,1 @@
-{"stage1": ["gates", "relax101", "relax200", "relax220"], "stage2": ["pairs", "flow_3_0", "flow_3_1", "flow_3_2", "flow_4_0", "flow_4_1", "flow_4_2", "flow_5_0", "flow_5_1", "flow_5_2", "flow_6_0", "flow_6_1", "flow_6_2", "flow_7_0", "flow_7_1", "flow_7_2", "flow_8_0", "flow_8_1", "flow_8_2"]}
+{"stage1": ["relax200"], "stage2": ["flow_3_0", "flow_3_1", "flow_3_2", "flow_4_0", "flow_4_1", "flow_4_2", "flow_5_0", "flow_5_1", "flow_5_2", "flow_6_0", "flow_6_1", "flow_6_2", "flow_7_0", "flow_7_1", "flow_7_2", "flow_8_0", "flow_8_1", "flow_8_2"]}

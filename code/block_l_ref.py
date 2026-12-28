@@ -94,22 +94,25 @@ def ansatz(n1, h, d, theta):
     return n
 
 def companion_proj(n1shape, h, d):
-    N = n1shape[1]; c = (np.arange(N) - (N - 1) / 2) * h; xs = c[:, None, None] * np.ones((N, N, N))
-    b = S.algebras()[3]; fixed = fixed_mask(N)
+    """Projector off the 14 companion directions. Each direction lives on one half-space (x > 0 or x < 0) and is zero
+    on the other, so the two groups of 7 are orthogonal to each other; they are stored and Gram-Schmidt-ed per half
+    (memory: 14 half-box fields instead of 14 full-box fields). Same projector as block_l_ref_v1."""
+    N = n1shape[1]; c = (np.arange(N) - (N - 1) / 2) * h
+    halves = [np.nonzero(c > 0)[0], np.nonzero(c < 0)[0]]
+    halves = [slice(int(ix[0]), int(ix[-1]) + 1) for ix in halves]
+    b = S.algebras()[3]; fixed = fixed_mask(N); lat = R.Lat(N, h, 1.0)
     def P(n, a):
-        lat = R.Lat(N, h, 1.0); vecs = []
-        for side in (xs > 0, xs < 0):
-            for M in b:
-                f = np.einsum('ij,j...->i...', M, n) * side; vecs.append(f)
-            for ax in range(3):
-                vecs.append(lat.D(n, ax) * side)
-        Q = []
-        for f in vecs:
-            f = f.copy(); f[:, fixed] = 0.0
-            for q in Q: f -= (f * q).sum() * q
-            nn = np.sqrt((f * f).sum())
-            if nn > 1e-12: Q.append(f / nn)
-        for q in Q: a = a - (a * q).sum() * q
+        Dn = [lat.D(n, ax) for ax in range(3)]
+        for sl in halves:
+            ns, fx = n[:, sl], fixed[sl]; Q = []
+            for f in [np.einsum('ij,j...->i...', M, ns) for M in b] + [D[:, sl].copy() for D in Dn]:
+                f[:, fx] = 0.0
+                for q in Q: f -= (f * q).sum() * q
+                nn = np.sqrt((f * f).sum())
+                if nn > 1e-12: Q.append(f / nn)
+            asl = a[:, sl]
+            for q in Q: asl -= (asl * q).sum() * q
+            a[:, sl] = asl
         return a
     return P
 
