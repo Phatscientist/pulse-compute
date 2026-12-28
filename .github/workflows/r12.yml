@@ -1,0 +1,176 @@
+name: Round 12 (public compute)
+# One pipeline per branch r12-<agent>. The branch carries the agent's code in code/ with the Round 12 interface:
+#   code/run12.py TASK OUTDIR DATA_DIR   (TASK: gates | relax101 | relax200 | relax220 | pairs | flow_<d>_<k> | collect)
+#   code/tasks.json  {"stage1": [...], "stage2": [...]}   stage2 tasks may read stage1's relax200.npz
+#   code/build.sh    optional, run before every task (e.g. cc -O2 ...; never -ffast-math)
+# Segments: each task gets R12_SECONDS (5h25m). A task not finished by then saves a checkpoint in OUTDIR and exits 0
+# without writing OUTDIR/<task>.json; the next segment (stage1b / stage2b) restores OUTDIR and calls it again.
+# Results (JSON, logs) are committed back to the branch under results/<branch>/. Field arrays stay in artifacts (2 days).
+on:
+  push:
+    branches: ['r12-*']
+    paths: ['code/**', '.github/workflows/r12.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '4'
+  R12_SECONDS: '19500'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      s1: ${{ steps.t.outputs.s1 }}
+      s2: ${{ steps.t.outputs.s2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: t
+        run: |
+          echo "s1=$(python3 -c 'import json;print(json.dumps(json.load(open("code/tasks.json"))["stage1"]))')" >> $GITHUB_OUTPUT
+          echo "s2=$(python3 -c 'import json;print(json.dumps(json.load(open("code/tasks.json"))["stage2"]))')" >> $GITHUB_OUTPUT
+          (cd data && sha256sum -c SHA256SUMS_data)
+  stage1:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.plan.outputs.s1) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - run: python -m pip install numpy==2.5.3 scipy==1.18.1
+      - run: test ! -e code/build.sh || bash code/build.sh
+      - run: mkdir -p out && python -I code/run12.py ${{ matrix.task }} out data 2>&1 | tee out/${{ matrix.task }}.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.task }}
+          path: out/
+          compression-level: 0
+          retention-days: 2
+  stage1b:
+    needs: [plan, stage1]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.plan.outputs.s1) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: out-${{ matrix.task }}
+          path: out
+      - id: chk
+        run: test -e out/${{ matrix.task }}.json && echo "done=1" >> $GITHUB_OUTPUT || echo "done=0" >> $GITHUB_OUTPUT
+      - if: steps.chk.outputs.done == '0'
+        uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - if: steps.chk.outputs.done == '0'
+        run: python -m pip install numpy==2.5.3 scipy==1.18.1
+      - if: steps.chk.outputs.done == '0'
+        run: test ! -e code/build.sh || bash code/build.sh
+      - if: steps.chk.outputs.done == '0'
+        run: mkdir -p out && python -I code/run12.py ${{ matrix.task }} out data 2>&1 | tee out/${{ matrix.task }}.seg2.log
+      - if: always() && steps.chk.outputs.done == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.task }}
+          path: out/
+          overwrite: true
+          compression-level: 0
+          retention-days: 2
+  stage2:
+    needs: [plan, stage1b]
+    if: ${{ !cancelled() && needs.plan.outputs.s2 != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.plan.outputs.s2) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: out-relax200, path: out}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - run: python -m pip install numpy==2.5.3 scipy==1.18.1
+      - run: test ! -e code/build.sh || bash code/build.sh
+      - run: python -I code/run12.py ${{ matrix.task }} out data 2>&1 | tee out/${{ matrix.task }}.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.task }}
+          path: |
+            out/${{ matrix.task }}.*
+          compression-level: 0
+          retention-days: 2
+  stage2b:
+    needs: [plan, stage2]
+    if: ${{ !cancelled() && needs.plan.outputs.s2 != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.plan.outputs.s2) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {name: out-relax200, path: out}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: out-${{ matrix.task }}
+          path: out
+      - id: chk
+        run: test -e out/${{ matrix.task }}.json && echo "done=1" >> $GITHUB_OUTPUT || echo "done=0" >> $GITHUB_OUTPUT
+      - if: steps.chk.outputs.done == '0'
+        uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - if: steps.chk.outputs.done == '0'
+        run: python -m pip install numpy==2.5.3 scipy==1.18.1
+      - if: steps.chk.outputs.done == '0'
+        run: test ! -e code/build.sh || bash code/build.sh
+      - if: steps.chk.outputs.done == '0'
+        run: mkdir -p out && python -I code/run12.py ${{ matrix.task }} out data 2>&1 | tee out/${{ matrix.task }}.seg2.log
+      - if: always() && steps.chk.outputs.done == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.task }}
+          path: |
+            out/${{ matrix.task }}.*
+          overwrite: true
+          compression-level: 0
+          retention-days: 2
+  collect:
+    needs: [stage1b, stage2b]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: arts}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.14'}
+      - run: python -m pip install numpy==2.5.3 scipy==1.18.1
+      - name: Merge and commit results (JSON and logs only)
+        env:
+          R12_AGENT: ${{ github.ref_name }}
+        run: |
+          mkdir -p out && find arts -type f \( -name '*.json' -o -name '*.log' \) -exec cp {} out/ \;
+          python -I code/run12.py collect out data || true
+          D=results/${GITHUB_REF_NAME}/run-${GITHUB_RUN_ID}; mkdir -p $D && cp out/*.json out/*.log $D/ 2>/dev/null || true
+          git config user.name "r12-runner"; git config user.email "r12-runner@users.noreply.github.com"
+          git add $D && git commit -m "Round 12 results: ${GITHUB_REF_NAME}, run ${GITHUB_RUN_ID}" && git push || echo "nothing to commit"
