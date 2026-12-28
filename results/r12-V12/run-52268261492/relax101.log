@@ -1,0 +1,5 @@
+[09:41:15] resampled A0 -> N 60, h 0.1: E 1.4205752747813
+[09:41:21] step 100 E 1.3976730936737 wall 6s
+[09:41:27] step 200 E 1.3956550681243 wall 12s
+[09:41:33] step 300 E 1.3945613262123 wall 19s
+[09:41:37] deadline reached at step 350; checkpoint saved
