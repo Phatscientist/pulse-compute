@@ -1,0 +1,92 @@
+[2026-12-28T12:53:13Z] LEDGER START task=gates run=52298931614 md5=d2352cbabf52eb6a12c025c09d3a4a1a cmd=run12.py gates out data
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited at iteration 100 with accuracies 
+[8.15476678e-07 8.27129124e-07 8.44800920e-07 8.15883618e-07
+ 2.87268109e-01 7.36253192e-01 8.19501275e-01 2.23921638e+00
+ 2.56100965e+00 5.14078976e+00 5.59023852e+00 2.78507745e+00]
+not reaching the requested tolerance 1e-06.
+Use iteration 89 instead with accuracy 
+1.635355532906594.
+
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited postprocessing with accuracies 
+[8.41994728e-07 8.33049673e-07 8.27480616e-07 8.23014004e-07
+ 7.02369161e-01 1.49717948e+00 1.54392756e+00 3.60456287e+00
+ 3.24848744e+00 3.01468409e+00 3.37311283e+00 2.63993967e+00]
+not reaching the requested tolerance 1e-06.
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+[2026-12-28T13:21:47Z] lobpcg chunk: 91 iterations, 928 matvecs, 1705s; omega2 [-9.45011677e-07 -9.45011676e-07 -9.45011676e-07 -9.45011676e-07
+  1.12536703e+00  1.12690656e+00  1.12718364e+00  1.13939156e+00]; residuals [8.41994734e-07 8.33049674e-07 8.27480619e-07 8.23014008e-07
+ 7.02369161e-01 1.49717948e+00 1.54392756e+00 3.60456287e+00]
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited at iteration 100 with accuracies 
+[8.06779998e-07 7.87362034e-07 7.87102456e-07 7.74638949e-07
+ 4.92334078e-05 1.33205796e-04 1.40307539e-04 4.61070907e-04
+ 5.58621198e-02 1.82334616e-01 8.13665791e-01 1.00793201e+00]
+not reaching the requested tolerance 1e-06.
+Use iteration 93 instead with accuracy 
+0.1651897736698218.
+
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited postprocessing with accuracies 
+[7.90146936e-07 7.79709543e-07 8.11201485e-07 7.85428710e-07
+ 6.92442217e-05 2.42913128e-04 2.93175459e-04 1.01633027e-03
+ 7.60123116e-02 2.17391798e-01 7.86161862e-01 9.01084761e-01]
+not reaching the requested tolerance 1e-06.
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+[2026-12-28T13:47:41Z] lobpcg chunk: 186 iterations, 1768 matvecs, 3259s; omega2 [-9.45011677e-07 -9.45011677e-07 -9.45011676e-07 -9.45011676e-07
+  1.12506996e+00  1.12506996e+00  1.12506996e+00  1.12506996e+00]; residuals [7.90146937e-07 7.79709537e-07 8.11201487e-07 7.85428705e-07
+ 6.92442217e-05 2.42913128e-04 2.93175459e-04 1.01633027e-03]
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited at iteration 100 with accuracies 
+[7.52262756e-07 7.40930079e-07 7.71078992e-07 7.81654866e-07
+ 9.34700326e-07 5.94379719e-07 1.01237450e-06 5.97217801e-07
+ 9.78885689e-04 6.73426192e-03 2.27056339e-02 3.83924158e-02]
+not reaching the requested tolerance 1e-06.
+Use iteration 101 instead with accuracy 
+0.005734781824186133.
+
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited postprocessing with accuracies 
+[7.71812138e-07 7.50592417e-07 7.82669193e-07 7.40789984e-07
+ 7.24971054e-07 6.07642317e-07 5.32611620e-07 1.19584104e-06
+ 9.78746301e-04 6.73427662e-03 2.27056350e-02 3.83924161e-02]
+not reaching the requested tolerance 1e-06.
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+[2026-12-28T14:08:48Z] lobpcg chunk: 289 iterations, 2450 matvecs, 4526s; omega2 [-9.45011677e-07 -9.45011676e-07 -9.45011676e-07 -9.45011675e-07
+  1.12506996e+00  1.12506996e+00  1.12506996e+00  1.12506996e+00]; residuals [7.71812127e-07 7.50592422e-07 7.82669188e-07 7.40789986e-07
+ 7.24971057e-07 6.07642321e-07 5.32611612e-07 1.19584104e-06]
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited at iteration 100 with accuracies 
+[7.71234788e-07 7.41161475e-07 7.70001222e-07 7.31703605e-07
+ 6.10432516e-07 2.49255334e-07 6.67875652e-07 1.21393234e-06
+ 3.90749379e-05 1.03156509e-04 1.75647993e-04 3.60228023e-04]
+not reaching the requested tolerance 1e-06.
+Use iteration 101 instead with accuracy 
+5.698858826694382e-05.
+
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited postprocessing with accuracies 
+[7.32698353e-07 7.69224080e-07 7.72102268e-07 7.40081659e-07
+ 1.15065720e-06 5.94201405e-07 4.88370425e-07 6.62459681e-07
+ 5.48806531e-06 7.87922041e-05 1.91913928e-04 3.60160070e-04]
+not reaching the requested tolerance 1e-06.
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+[2026-12-28T14:22:52Z] lobpcg chunk: 392 iterations, 2886 matvecs, 5370s; omega2 [-9.45011676e-07 -9.45011676e-07 -9.45011676e-07 -9.45011675e-07
+  1.12506996e+00  1.12506996e+00  1.12506996e+00  1.12506996e+00]; residuals [7.32698359e-07 7.69224070e-07 7.72102275e-07 7.40081663e-07
+ 1.15065720e-06 5.94201407e-07 4.88370423e-07 6.62459689e-07]
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited at iteration 100 with accuracies 
+[7.34602460e-07 7.41649233e-07 7.54405915e-07 7.67419653e-07
+ 8.09932524e-07 2.28046728e-07 5.78644447e-07 6.87874615e-07
+ 8.87636306e-07 1.65399597e-06 3.42107081e-06 1.51597306e-06]
+not reaching the requested tolerance 1e-06.
+Use iteration 100 instead with accuracy 
+1.0606707704229629e-06.
+
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+/home/runner/work/pulse-compute/pulse-compute/code/blockg.py:72: UserWarning: Exited postprocessing with accuracies 
+[7.61266511e-07 7.55872369e-07 7.43844674e-07 7.37397942e-07
+ 2.72814884e-07 7.65942294e-07 5.97935503e-07 7.04013009e-07
+ 6.49675960e-07 1.08355903e-06 2.06505043e-06 3.73315573e-06]
+not reaching the requested tolerance 1e-06.
+  lv, V, rn = lobpcg(A, X, M=Mp, tol=tol, maxiter=min(chunk, maxiter - total), largest=False, retResidualNormsHistory=True)
+[2026-12-28T14:36:02Z] lobpcg chunk: 494 iterations, 3289 matvecs, 6160s; omega2 [-9.45011677e-07 -9.45011676e-07 -9.45011676e-07 -9.45011676e-07
+  1.12506996e+00  1.12506996e+00  1.12506996e+00  1.12506996e+00]; residuals [7.61266509e-07 7.55872367e-07 7.43844667e-07 7.37397944e-07
+ 2.72814880e-07 7.65942290e-07 5.97935505e-07 7.04013003e-07]
+[2026-12-28T14:36:03Z] LEDGER END task=gates run=52298931614 status=DONE wall_s=6170 max_rss_MB=14246
