@@ -9,7 +9,9 @@ Honours R12_SECONDS: before that much time passes a relax task saves a checkpoin
 import sys, os, json, time, glob, hashlib, resource
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
-import oct12, v12lib as V
+task = sys.argv[1]
+if task != "collect":                                  # collect runs without the compiled kernel
+    import oct12, v12lib as V
 
 task, outd = sys.argv[1], sys.argv[2]
 data = sys.argv[3] if len(sys.argv) > 3 else "data"
