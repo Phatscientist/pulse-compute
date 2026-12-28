@@ -165,6 +165,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.14'}
       - run: python -m pip install numpy==2.5.3 scipy==1.18.1
+      - run: test ! -e code/build.sh || bash code/build.sh
       - name: Merge and commit results (JSON and logs only)
         env:
           R12_AGENT: ${{ github.ref_name }}
